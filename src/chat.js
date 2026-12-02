@@ -1,6 +1,6 @@
 // Chat: the conversations of the logged-in user, and the messages of the open one.
 
-import { getJson, isAdmin, request, session } from "./api.js";
+import { getJson, request } from "./api.js";
 import { $, PAGE_SIZE, button, el, lastPage, pager, report } from "./ui.js";
 
 const UNTITLED = "New conversation";
@@ -45,10 +45,6 @@ async function loadList() {
 function conversationRow(conversation) {
   const row = button(conversation.title || UNTITLED, "row-button", () => open(conversation.id).catch(report));
   if (conversation.id === current?.id) row.classList.add("current");
-  // An admin's list holds everyone's conversations.
-  if (isAdmin() && conversation.user_id !== session.user.id) {
-    row.append(el("span", { className: "chip none", textContent: "another user" }));
-  }
   return el("li", {}, row);
 }
 

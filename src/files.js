@@ -9,6 +9,7 @@ const drop = $("drop");
 const picker = $("picker");
 
 let page = 1;
+let folder = "";
 let tags = [];
 let uploadTags = () => [];
 
@@ -26,13 +27,15 @@ const formatSize = (bytes) => (bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).t
 
 async function loadFiles(keepMessage = false) {
   try {
-    const { total, files } = await getJson(`/files?page=${page}&page_size=${PAGE_SIZE}`);
+    const query = `page=${page}&page_size=${PAGE_SIZE}&folder=${encodeURIComponent(folder)}`;
+    const { total, files } = await getJson(`/files?${query}`);
     if (page > lastPage(total)) {
       // The last page emptied, for example after deleting its only file.
       page = lastPage(total);
       return loadFiles(keepMessage);
     }
-    if (!keepMessage) say(message, total ? "" : "No pages yet. Upload one to start.");
+    const empty = folder ? `No pages in the folder ${folder}.` : "No pages yet. Upload one to start.";
+    if (!keepMessage) say(message, total ? "" : empty);
     list.replaceChildren(...files.map(fileRow));
     pager($("files-pager"), page, files.length, total, (to) => {
       page = to;
@@ -111,6 +114,16 @@ async function deleteFile(path, node) {
   loadFiles(true);
 }
 
+// Fires on Enter, on leaving the field and on the field's clear button.
+for (const type of ["change", "search"]) {
+  $("folder").addEventListener(type, (event) => {
+    const typed = event.target.value.trim().replace(/^\/+|\/+$/g, "");
+    if (typed === folder) return;
+    folder = typed;
+    page = 1;
+    loadFiles();
+  });
+}
 picker.addEventListener("change", () => uploadFiles([...picker.files]));
 for (const type of ["dragenter", "dragover"]) {
   drop.addEventListener(type, (event) => {

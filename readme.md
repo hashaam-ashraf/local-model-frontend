@@ -22,8 +22,8 @@ Open http://localhost:8080 and log in. The first admin is the one local-model cr
 
 | Menu | Who | What it does |
 |---|---|---|
-| **Chat** | everyone | Start conversations, send messages, reopen, rename and delete earlier ones. A user sees only their own conversations; an admin's list holds everyone's, with the others marked |
-| **Files** | admin | Upload markdown pages, delete pages |
+| **Chat** | everyone | Start conversations, send messages, reopen, rename and delete earlier ones. Everyone, admins included, sees only their own conversations |
+| **Files** | admin | Upload markdown pages, delete pages, show only the pages in one folder |
 | **Users** | admin | Add users, change their name, role and password, delete them |
 
 A user who is not an admin gets only the Chat menu. This is a convenience, not the protection: the api itself refuses the admin endpoints to users.
